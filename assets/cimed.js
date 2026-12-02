@@ -465,10 +465,9 @@
       requestAnimationFrame(tick);
     }
 
-    /* Bono de fiestas: ventana en la portada, una vez por visita; hay que cerrarla para navegar */
+    /* Bono de fiestas: se abre solo en la portada (una vez por visita; hay que cerrarla para navegar)
+       y se puede volver a abrir en cualquier página con el botón flotante "Bonos de Navidad". */
     var isHome = !!$("section.hero");
-    if (!isHome) return;
-    if (!forced) { try { if (sessionStorage.getItem("cimed-bono-2026")) return; } catch (e) {} }
     var wa = function (msg) { return "https://wa.me/34670682777?text=" + encodeURIComponent(msg); };
     var titles = { "navidad": "Bonos de Navidad", "fin-de-ano": "Bonos de fin de año", "reyes": "Bonos de Reyes" };
     var BONOS = [
@@ -495,26 +494,37 @@
       m.classList.remove("is-open"); doc.classList.remove("bono-lock");
       if (window.__lenis) window.__lenis.start();
       try { sessionStorage.setItem("cimed-bono-2026", "1"); } catch (e) {}
-      setTimeout(function () { m.hidden = true; }, 450);
+      setTimeout(function () { if (!m.classList.contains("is-open")) m.hidden = true; }, 450);
+      if (fab) fab.classList.remove("is-away");
       if (prevFocus && prevFocus.focus) prevFocus.focus();
     };
     var open = function () {
-      document.body.appendChild(m);
+      if (!m.parentNode) document.body.appendChild(m);
+      m.hidden = false;
       prevFocus = document.activeElement;
       doc.classList.add("bono-lock");
+      if (fab) fab.classList.add("is-away");
       if (window.__lenis) window.__lenis.stop();
-      requestAnimationFrame(function () { m.classList.add("is-open"); var x = $(".bono-x", m); if (x) x.focus({ preventScroll: true }); });
-      $$(".bono-x, .bono-close", m).forEach(function (b) { b.addEventListener("click", close); });
-      m.addEventListener("click", function (e) { if (e.target === m) close(); });
-      document.addEventListener("keydown", function (e) {
-        if (!m.classList.contains("is-open")) return;
-        if (e.key === "Escape") close();
-        if (e.key === "Tab") { var f = $$("a, button", m), first = f[0], last = f[f.length - 1];
-          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
-      });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { m.classList.add("is-open"); var x = $(".bono-x", m); if (x) x.focus({ preventScroll: true }); }); });
     };
-    setTimeout(open, 900);
+    $$(".bono-x, .bono-close", m).forEach(function (b) { b.addEventListener("click", close); });
+    m.addEventListener("click", function (e) { if (e.target === m) close(); });
+    document.addEventListener("keydown", function (e) {
+      if (!m.classList.contains("is-open")) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") { var f = $$("a, button", m), first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+    });
+    /* Botón flotante para volver a ver el bono */
+    var fab = document.createElement("button");
+    fab.type = "button"; fab.className = "bono-fab"; fab.setAttribute("data-track", "abrir_bono");
+    fab.innerHTML = '<i aria-hidden="true">' + ICONS[season.icon] + '</i><span>' + titles[season.id] + '</span>';
+    fab.addEventListener("click", open);
+    document.body.appendChild(fab);
+    var seen = false;
+    try { seen = !!sessionStorage.getItem("cimed-bono-2026"); } catch (e) {}
+    if (isHome && (forced || !seen)) setTimeout(open, 900);
   })();
 
   $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
