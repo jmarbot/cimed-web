@@ -392,5 +392,130 @@
     requestAnimationFrame(frame);
   }
 
+
+  /* ---------- Temporada festiva (automática por fecha, hora de Madrid) ----------
+     Navidad: hasta el 24/12/2026 · Fin de año: 25-31/12/2026 · Reyes: 1-7/1/2027 · Normal desde el 8/1/2027.
+     Vista previa: añadir ?tema=navidad | fin-de-ano | reyes a la URL. */
+  (function () {
+    var SEASONS = [
+      { id: "navidad", from: "2026-12-01", to: "2026-12-24", greet: "Feliz Navidad", icon: "snow", fx: "snow" },
+      { id: "fin-de-ano", from: "2026-12-25", to: "2026-12-31", greet: "Feliz 2027", icon: "spark", fx: "confetti" },
+      { id: "reyes", from: "2027-01-01", to: "2027-01-07", greet: "Felices Reyes", icon: "star", fx: "stars" }
+    ];
+    function today() {
+      try { return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+      catch (e) { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+    }
+    var forced = (location.search.match(/[?&]tema=([\w-]+)/) || [])[1];
+    var day = today(), season = null;
+    SEASONS.forEach(function (s) { if (forced ? forced === s.id : (day >= s.from && day <= s.to)) season = s; });
+    if (!season) return;
+    doc.classList.add("season", "season-" + season.id);
+
+    var ICONS = {
+      snow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3.6 10.4l3.4-.9-.9-3.4M20.4 13.6l-3.4.9.9 3.4M3.6 13.6l3.4.9-.9 3.4M20.4 10.4l-3.4-.9.9-3.4"/></svg>',
+      spark: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5l1.6 6.9 6.9 1.6-6.9 1.6L12 18.5l-1.6-6.9L3.5 10l6.9-1.6z"/><path d="M19 15l.7 2.3 2.3.7-2.3.7L19 21l-.7-2.3-2.3-.7 2.3-.7z" opacity=".7"/></svg>',
+      star: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.9H22l-6 4.5 2.3 7.1L12 16.1l-6.3 4.4L8 13.4 2 8.9h7.6z"/></svg>'
+    };
+    /* Detalle junto al logotipo */
+    $$(".site-head .brand-word b, .drawer .brand-word b").forEach(function (b) {
+      var i = document.createElement("i"); i.className = "season-ico"; i.setAttribute("aria-hidden", "true"); i.innerHTML = ICONS[season.icon];
+      b.appendChild(i);
+    });
+    /* Guirnalda de luces bajo la cabecera */
+    var head = $(".site-head");
+    if (head) { var g = document.createElement("div"); g.className = "season-lights"; g.setAttribute("aria-hidden", "true"); head.appendChild(g); }
+    /* Saludo en la portada */
+    var heroWrap = $(".hero .wrap");
+    if (heroWrap) {
+      var greet = document.createElement("p"); greet.className = "season-greet";
+      greet.innerHTML = ICONS[season.icon] + "<span>" + season.greet + "</span>";
+      heroWrap.insertBefore(greet, heroWrap.firstChild);
+    }
+
+    /* Partículas suaves: nieve, confeti dorado o estrellas */
+    if (!reduce) {
+      var cv = document.createElement("canvas"); cv.className = "season-fx"; cv.setAttribute("aria-hidden", "true");
+      document.body.appendChild(cv);
+      var ctx = cv.getContext("2d"), W, H, dpr = Math.min(window.devicePixelRatio || 1, 2), parts = [];
+      var COLORS = season.fx === "snow" ? ["255,255,255", "217,199,161"] : season.fx === "confetti" ? ["184,154,99", "217,199,161", "255,255,255", "133,105,58"] : ["217,199,161", "184,154,99"];
+      var size = function () { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px"; };
+      size(); window.addEventListener("resize", size);
+      var N = Math.round(Math.min(55, innerWidth / 24));
+      var mk = function (top) { return { x: Math.random() * W, y: top ? -10 * dpr : Math.random() * H, r: (season.fx === "snow" ? 1 + Math.random() * 2.4 : 1.2 + Math.random() * 2) * dpr,
+        vy: (.25 + Math.random() * .6) * dpr, vx: (Math.random() - .5) * .3 * dpr, a: .35 + Math.random() * .5, ph: Math.random() * 6.28, rot: Math.random() * 6.28,
+        c: COLORS[Math.floor(Math.random() * COLORS.length)] }; };
+      for (var k = 0; k < N; k++) parts.push(mk(false));
+      var run = true;
+      var tick = function (t) {
+        if (!run) return;
+        ctx.clearRect(0, 0, W, H);
+        parts.forEach(function (p, i) {
+          p.y += p.vy; p.x += p.vx + Math.sin(t / 1400 + p.ph) * .25 * dpr; p.rot += .02;
+          if (p.y > H + 10 * dpr) parts[i] = mk(true);
+          var a = season.fx === "stars" ? p.a * (.55 + .45 * Math.sin(t / 500 + p.ph)) : p.a;
+          ctx.fillStyle = "rgba(" + p.c + "," + a + ")";
+          if (season.fx === "confetti") { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9); ctx.restore(); }
+          else if (season.fx === "stars") { var s = p.r * 1.6; ctx.beginPath(); ctx.moveTo(p.x, p.y - s); ctx.lineTo(p.x + s * .3, p.y - s * .3); ctx.lineTo(p.x + s, p.y); ctx.lineTo(p.x + s * .3, p.y + s * .3); ctx.lineTo(p.x, p.y + s); ctx.lineTo(p.x - s * .3, p.y + s * .3); ctx.lineTo(p.x - s, p.y); ctx.lineTo(p.x - s * .3, p.y - s * .3); ctx.fill(); }
+          else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+        });
+        requestAnimationFrame(tick);
+      };
+      document.addEventListener("visibilitychange", function () { var was = run; run = !document.hidden; if (run && !was) requestAnimationFrame(tick); });
+      requestAnimationFrame(tick);
+    }
+
+    /* Bono de fiestas: ventana en la portada, una vez por visita; hay que cerrarla para navegar */
+    var isHome = !!$("section.hero");
+    if (!isHome) return;
+    if (!forced) { try { if (sessionStorage.getItem("cimed-bono-2026")) return; } catch (e) {} }
+    var wa = function (msg) { return "https://wa.me/34670682777?text=" + encodeURIComponent(msg); };
+    var titles = { "navidad": "Bonos de Navidad", "fin-de-ano": "Bonos de fin de año", "reyes": "Bonos de Reyes" };
+    var BONOS = [
+      { name: "Hidratación de labios", plus: "+ limpieza facial", price: "340" },
+      { name: "Arrugas de expresión", plus: "+ limpieza facial", price: "390" }
+    ];
+    var cards = BONOS.map(function (b) {
+      return '<li class="bono-card"><p class="bono-name">' + b.name + '<small>' + b.plus + '</small></p><p class="bono-price"><b>' + b.price + '</b><span>€</span></p>' +
+        '<a class="btn" href="' + wa("Hola, me interesa el bono de Navidad: " + b.name + " " + b.plus + " (" + b.price + " €).") + '" target="_blank" rel="noopener" data-track="click_bono" data-track-label="' + b.name + '">Lo quiero</a></li>';
+    }).join("");
+    var m = document.createElement("div");
+    m.className = "bono"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true"); m.setAttribute("aria-labelledby", "bono-t");
+    m.innerHTML = '<div class="bono-box">' +
+      '<button class="bono-x" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<p class="bono-kicker">' + ICONS[season.icon] + '<span>Solo estas fiestas</span></p>' +
+      '<h2 id="bono-t">' + titles[season.id] + '</h2>' +
+      '<p class="bono-lead">Un regalo para ti o para quien más quieres.</p>' +
+      '<ul class="bono-list">' + cards + '</ul>' +
+      '<p class="bono-note">Promoción válida hasta el 7 de enero de 2027. Tratamientos realizados por nuestro equipo médico, previa valoración.</p>' +
+      '<button class="bono-close" type="button">Cerrar y ver la web</button>' +
+      '</div>';
+    var prevFocus = null;
+    var close = function () {
+      m.classList.remove("is-open"); doc.classList.remove("bono-lock");
+      if (window.__lenis) window.__lenis.start();
+      try { sessionStorage.setItem("cimed-bono-2026", "1"); } catch (e) {}
+      setTimeout(function () { m.hidden = true; }, 450);
+      if (prevFocus && prevFocus.focus) prevFocus.focus();
+    };
+    var open = function () {
+      document.body.appendChild(m);
+      prevFocus = document.activeElement;
+      doc.classList.add("bono-lock");
+      if (window.__lenis) window.__lenis.stop();
+      requestAnimationFrame(function () { m.classList.add("is-open"); var x = $(".bono-x", m); if (x) x.focus({ preventScroll: true }); });
+      $$(".bono-x, .bono-close", m).forEach(function (b) { b.addEventListener("click", close); });
+      m.addEventListener("click", function (e) { if (e.target === m) close(); });
+      document.addEventListener("keydown", function (e) {
+        if (!m.classList.contains("is-open")) return;
+        if (e.key === "Escape") close();
+        if (e.key === "Tab") { var f = $$("a, button", m), first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } }
+      });
+    };
+    setTimeout(open, 900);
+  })();
+
   $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();

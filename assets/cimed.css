@@ -699,3 +699,77 @@ a.post:hover h3 { color: var(--gold-ink); }
 .also-list a { display: inline-block; padding: .45rem .9rem; border: 1px solid var(--line); border-radius: 999px; font-size: .9rem; color: var(--ink); text-decoration: none; transition: border-color .2s, color .2s; }
 .also-list a:hover, .also-list a:focus-visible { border-color: var(--gold); color: var(--gold-ink); }
 .also-note { margin-top: .9rem; font-size: .85rem; color: var(--muted); }
+
+/* ---------- Temporada festiva (activada por cimed.js según la fecha) ---------- */
+.season-ico { display: inline-block; width: .62em; height: .62em; margin-left: .32em; vertical-align: .55em; color: var(--gold); font-style: normal; animation: season-spin 9s linear infinite; }
+.season-ico svg { width: 100%; height: 100%; display: block; }
+.season-reyes .season-ico, .season-fin-de-ano .season-ico { animation: season-twinkle 2.4s ease-in-out infinite; }
+@keyframes season-spin { to { transform: rotate(360deg); } }
+@keyframes season-twinkle { 50% { opacity: .45; transform: scale(.82); } }
+
+.season-lights { position: absolute; left: 0; right: 0; bottom: -7px; height: 14px; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 70%, #F4E3B8 0 2.4px, rgba(217,199,161,.55) 3.4px, transparent 6px) 0 0 / 46px 14px repeat-x,
+    radial-gradient(70% 140% at 50% -40%, transparent 62%, rgba(184,154,99,.55) 64%, transparent 68%) 0 0 / 46px 14px repeat-x;
+  animation: season-glow 3.2s ease-in-out infinite; }
+.season-fin-de-ano .season-lights { background:
+    radial-gradient(circle at 50% 70%, #FFFFFF 0 2px, rgba(217,199,161,.6) 3px, transparent 6px) 0 0 / 34px 14px repeat-x,
+    radial-gradient(70% 140% at 50% -40%, transparent 62%, rgba(184,154,99,.55) 64%, transparent 68%) 0 0 / 34px 14px repeat-x; }
+@keyframes season-glow { 50% { opacity: .55; } }
+@media (max-width: 1080px) { .season-lights { left: calc(var(--gut) + 28px); right: calc(var(--gut-r) + 28px); bottom: -5px; } }
+
+.season-fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+
+.season-greet { display: inline-flex; align-items: center; gap: .55rem; margin: 0 0 1.4rem; padding: .45rem .95rem .45rem .75rem;
+  border: 1px solid rgba(217,199,161,.4); border-radius: 999px; color: var(--gold-soft);
+  font-family: var(--f-data); font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; }
+.season-greet svg { width: 15px; height: 15px; color: var(--gold); }
+
+/* Ventana del bono */
+html.bono-lock, html.bono-lock body { overflow: hidden; }
+.bono { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: 18px;
+  background: rgba(7,28,34,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  opacity: 0; transition: opacity .45s var(--ease); }
+.bono.is-open { opacity: 1; }
+.bono-box { position: relative; width: min(620px, 100%); max-height: calc(100svh - 36px); overflow: auto;
+  background: var(--petrol); color: var(--on-dark); border: 1px solid rgba(217,199,161,.35); border-radius: 14px;
+  padding: clamp(1.6rem, 1.2rem + 2vw, 2.6rem); text-align: center; isolation: isolate;
+  box-shadow: 0 40px 90px -30px rgba(0,0,0,.6);
+  transform: translateY(18px) scale(.97); transition: transform .6s var(--ease-out); }
+.bono.is-open .bono-box { transform: none; }
+.bono-box::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(217,199,161,.18); border-radius: 9px; pointer-events: none; z-index: -1; }
+.bono-box::after { content: ""; position: absolute; width: 360px; aspect-ratio: 1; right: -140px; top: -170px; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle, rgba(184,154,99,.28), transparent 65%); pointer-events: none; }
+.bono-x { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(232,239,238,.25);
+  background: transparent; color: var(--on-dark); cursor: pointer; display: grid; place-items: center; transition: border-color .3s, background .3s; }
+.bono-x:hover { border-color: var(--gold); background: rgba(232,239,238,.06); }
+.bono-x svg { width: 18px; height: 18px; }
+.bono-kicker { display: inline-flex; align-items: center; gap: .5rem; color: var(--gold); font-family: var(--f-data); font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; margin: 0; }
+.bono-kicker svg { width: 15px; height: 15px; }
+.bono h2 { font-family: var(--f-display); font-weight: 400; font-size: clamp(1.9rem, 1.4rem + 2vw, 2.7rem); line-height: 1.05; margin: .7rem 0 .4rem; color: #fff; }
+.bono-lead { color: var(--on-dark-muted); margin: 0 auto 1.6rem; max-width: 36ch; }
+.bono-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+.bono-card { display: flex; flex-direction: column; align-items: center; gap: .7rem; padding: 1.3rem 1rem 1.2rem;
+  border: 1px solid rgba(217,199,161,.28); border-radius: 10px; background: rgba(232,239,238,.04); }
+.bono-name { margin: 0; font-family: var(--f-display); font-size: 1.22rem; line-height: 1.2; color: #fff; }
+.bono-name small { display: block; margin-top: .35rem; font-family: var(--f-body); font-size: .88rem; color: var(--on-dark-muted); }
+.bono-price { margin: 0; display: flex; align-items: flex-start; gap: .15rem; color: var(--gold); line-height: 1; }
+.bono-price b { font-family: var(--f-display); font-weight: 400; font-size: 2.7rem; }
+.bono-price span { font-size: 1.1rem; margin-top: .3rem; }
+.bono-card .btn { min-height: 42px; padding: .55rem 1.3rem; font-size: .9rem; margin-top: auto; }
+.bono-note { margin: 1.3rem auto 0; font-size: .76rem; color: var(--on-dark-muted); max-width: 46ch; line-height: 1.5; }
+.bono-close { margin-top: 1rem; background: none; border: 0; color: var(--on-dark); font: 500 .88rem/1 var(--f-body); letter-spacing: .02em; cursor: pointer;
+  border-bottom: 1px solid rgba(232,239,238,.35); padding: .3rem 0; }
+.bono-close:hover { border-color: var(--gold); color: var(--gold-soft); }
+@media (max-width: 520px) {
+  .bono-list { grid-template-columns: 1fr; }
+  .bono-card { flex-direction: row; flex-wrap: wrap; justify-content: space-between; text-align: left; padding: 1rem 1.1rem; }
+  .bono-name { flex: 1 1 60%; }
+  .bono-price b { font-size: 2.2rem; }
+  .bono-card .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-ico, .season-lights { animation: none; }
+  .bono, .bono-box { transition: none; }
+}
+@media print { .season-fx, .season-lights, .bono { display: none !important; } }
