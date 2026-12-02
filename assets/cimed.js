@@ -465,6 +465,39 @@
       requestAnimationFrame(tick);
     }
 
+    /* Navidad: dos muñecos de nieve aparecen cada cierto tiempo, se tiran bolas y se van */
+    if (season.id === "navidad" && !reduce) {
+      var snowman = function (flip) {
+        return '<svg class="sm' + (flip ? ' sm-r' : ' sm-l') + '" viewBox="0 0 80 120" aria-hidden="true">' +
+          '<g class="sm-arm-back"><path d="M18 64 L2 52 M8 56 L4 48" stroke="#5B4632" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>' +
+          '<circle cx="40" cy="92" r="26" fill="#FFFFFF"/><circle cx="40" cy="92" r="26" fill="url(#smShade)"/>' +
+          '<circle cx="40" cy="54" r="19" fill="#FFFFFF"/><circle cx="40" cy="54" r="19" fill="url(#smShade)"/>' +
+          '<circle cx="40" cy="25" r="15" fill="#FFFFFF"/><circle cx="40" cy="25" r="15" fill="url(#smShade)"/>' +
+          '<circle cx="40" cy="48" r="2" fill="#0D2C35"/><circle cx="40" cy="57" r="2" fill="#0D2C35"/><circle cx="40" cy="86" r="2.2" fill="#0D2C35"/>' +
+          '<circle cx="35" cy="22" r="1.9" fill="#0D2C35"/><circle cx="45" cy="22" r="1.9" fill="#0D2C35"/>' +
+          '<path d="M41 26 L54 28.5 L41 30 Z" fill="#E07A2E"/>' +
+          '<path d="M34 32 Q40 35 46 32" stroke="#0D2C35" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+          '<path d="M24 37 Q40 45 56 37 L57 42 Q40 50 23 42 Z" fill="#B89A63"/><path d="M47 42 L52 58 L45 58 L43 44 Z" fill="#9C8050"/>' +
+          '<rect x="27" y="10" width="26" height="4" rx="1.5" fill="#0D2C35"/><rect x="31" y="-6" width="18" height="17" rx="2" fill="#0D2C35"/><rect x="31" y="5" width="18" height="3" fill="#B89A63"/>' +
+          '<g class="sm-arm"><path d="M60 60 L76 46 M71 50 L74 41" stroke="#5B4632" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>' +
+          '</svg>';
+      };
+      var play = document.createElement("div");
+      play.className = "snow-play"; play.setAttribute("aria-hidden", "true");
+      play.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="smShade" cx="35%" cy="30%" r="75%"><stop offset="60%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#A7BBBC" stop-opacity=".55"/></radialGradient></defs></svg>' +
+        snowman(false) + snowman(true) +
+        '<span class="sb sb1"><i></i></span><span class="sb sb2"><i></i></span><span class="sb sb3"><i></i></span>' +
+        '<span class="poof poof-r1"></span><span class="poof poof-l"></span><span class="poof poof-r2"></span>';
+      document.body.appendChild(play);
+      var playOnce = function () {
+        if (document.hidden || doc.classList.contains("bono-lock")) return;
+        play.classList.remove("is-on"); void play.offsetWidth; play.classList.add("is-on");
+        setTimeout(function () { play.classList.remove("is-on"); }, 9600);
+      };
+      setTimeout(playOnce, 6000);
+      setInterval(playOnce, 40000);
+    }
+
     /* Bono de fiestas: se abre solo en la portada (una vez por visita; hay que cerrarla para navegar)
        y se puede volver a abrir en cualquier página con el botón flotante "Bonos de Navidad". */
     var isHome = !!$("section.hero");

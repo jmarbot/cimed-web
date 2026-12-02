@@ -783,3 +783,45 @@ html.bono-lock, html.bono-lock body { overflow: hidden; }
 .bono-fab.is-away { transform: translateY(20px); opacity: 0; pointer-events: none; }
 @media (max-width: 560px) { .bono-fab { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); height: 44px; font-size: .82rem; } }
 @media print { .bono-fab { display: none !important; } }
+
+/* Navidad: muñecos de nieve jugando (aparecen cada ~40 s, unos 9 s) */
+.snow-play { position: fixed; z-index: 44; left: calc(14px + env(safe-area-inset-left, 0px)); bottom: 0; width: 300px; height: 140px; pointer-events: none; overflow: hidden; }
+.snow-play::before { content: ""; position: absolute; left: -10px; right: -10px; bottom: -14px; height: 30px; border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 30%, #fff 55%, rgba(255,255,255,0) 72%); opacity: 0; transition: opacity .6s; }
+.snow-play.is-on::before { opacity: .95; }
+.snow-play .sm { position: absolute; bottom: 4px; width: 72px; height: 108px; overflow: visible; translate: 0 140%; filter: drop-shadow(0 6px 10px rgba(7,28,34,.35)); transform-origin: 50% 100%; }
+.snow-play .sm-l { left: 10px; }
+.snow-play .sm-r { right: 10px; scale: -1 1; }
+.snow-play .sm-arm { transform-box: fill-box; transform-origin: 0% 100%; }
+.snow-play .sb { position: absolute; left: 74px; bottom: 68px; opacity: 0; }
+.snow-play .sb2 { left: 216px; }
+.snow-play .sb i { display: block; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: inset -2px -2px 0 rgba(167,187,188,.7), 0 2px 6px rgba(7,28,34,.35); }
+.snow-play .poof { position: absolute; width: 30px; height: 30px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff 0 3px, transparent 4px) 0 0 / 10px 10px; }
+.snow-play .poof-r1, .snow-play .poof-r2 { left: 236px; bottom: 52px; }
+.snow-play .poof-l { left: 34px; bottom: 52px; }
+
+.snow-play.is-on .sm { animation: sm-life 9.4s var(--ease-out) both; }
+.snow-play.is-on .sm-r { animation: sm-life 9.4s var(--ease-out) both, sm-hit .6s 2.65s, sm-hit .6s 7.05s; }
+.snow-play.is-on .sm-l { animation: sm-life 9.4s var(--ease-out) both, sm-hit .6s 4.85s; }
+.snow-play.is-on .sm-l .sm-arm { animation: sm-throw .6s 1.15s, sm-throw .6s 5.55s; }
+.snow-play.is-on .sm-r .sm-arm { animation: sm-throw .6s 3.35s; }
+.snow-play.is-on .sb1 { animation: sb-x-r 1s linear 1.6s both; }
+.snow-play.is-on .sb1 i { animation: sb-y 1s 1.6s both; }
+.snow-play.is-on .sb2 { animation: sb-x-l 1s linear 3.8s both; }
+.snow-play.is-on .sb2 i { animation: sb-y 1s 3.8s both; }
+.snow-play.is-on .sb3 { animation: sb-x-r 1s linear 6s both; }
+.snow-play.is-on .sb3 i { animation: sb-y 1s 6s both; }
+.snow-play.is-on .poof-r1 { animation: poof .6s 2.6s both; }
+.snow-play.is-on .poof-l { animation: poof .6s 4.8s both; }
+.snow-play.is-on .poof-r2 { animation: poof .6s 7s both; }
+@keyframes sm-life { 0% { translate: 0 140%; } 9% { translate: 0 0; } 86% { translate: 0 0; } 100% { translate: 0 140%; } }
+@keyframes sm-hit { 0%, 100% { rotate: 0deg; } 25% { rotate: 9deg; } 55% { rotate: -6deg; } 80% { rotate: 3deg; } }
+@keyframes sm-throw { 0%, 100% { rotate: 0deg; } 45% { rotate: -55deg; } 75% { rotate: 30deg; } }
+@keyframes sb-x-r { 0% { opacity: 0; translate: 0 0; } 4% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; translate: 170px 0; } }
+@keyframes sb-x-l { 0% { opacity: 0; translate: 0 0; } 4% { opacity: 1; } 96% { opacity: 1; } 100% { opacity: 0; translate: -170px 0; } }
+@keyframes sb-y { 0% { translate: 0 0; animation-timing-function: cubic-bezier(.2,.7,.4,1); } 50% { translate: 0 -48px; animation-timing-function: cubic-bezier(.6,0,.8,.3); } 100% { translate: 0 14px; } }
+@keyframes poof { 0% { opacity: 0; scale: .3; } 30% { opacity: 1; scale: .8; } 100% { opacity: 0; scale: 1.7; } }
+@media (max-width: 560px) { .snow-play { scale: .72; transform-origin: 0 100%; left: 4px; } }
+@media (prefers-reduced-motion: reduce) { .snow-play { display: none; } }
+@media print { .snow-play { display: none !important; } }
