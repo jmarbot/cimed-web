@@ -261,12 +261,12 @@
       track("solicitud_valoracion", { origen: form.getAttribute("data-form") });
       msg.hidden = false; msg.className = "form-msg";
       if (!endpoint) {
-        msg.textContent = "Versión de pruebas: este formulario todavía no envía datos. Mientras se conecta, puedes escribirnos por WhatsApp o llamar al 670 68 27 77.";
+        msg.textContent = "Versión de pruebas: este formulario todavía no envía datos. Mientras se conecta, puedes escribirnos por WhatsApp o llamar al +34 670 68 27 77.";
         return;
       }
       fetch(endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
         .then(function (r) { if (!r.ok) throw 0; form.reset(); msg.textContent = "Hemos recibido tu solicitud. Te llamaremos para concretar tu valoración."; })
-        .catch(function () { msg.className = "form-msg err"; msg.textContent = "No hemos podido enviar la solicitud. Inténtalo de nuevo o escríbenos por WhatsApp al 670 68 27 77."; });
+        .catch(function () { msg.className = "form-msg err"; msg.textContent = "No hemos podido enviar la solicitud. Inténtalo de nuevo o escríbenos por WhatsApp al +34 670 68 27 77."; });
     });
   });
 
